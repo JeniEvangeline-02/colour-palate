@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chroma – Colour Palette Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb--1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand__mark" aria-hidden="true">
+          <span></span>
+        </div>
+        <div class="brand__text">
+          <h1 class="brand__title">Chroma</h1>
+          <p class="brand__subtitle">Colour Palette Generator</p>
+        </div>
+      </div>
+
+      <div class="header__actions">
+        <span class="shortcut-hint" title="Press Spacebar anywhere to generate a new palette">
+          Press <kbd>Space</kbd> to generate
+        </span>
+        <button id="scrollToSavedBtn" class="btn btn--ghost" type="button" aria-label="Jump to saved palettes">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+          </svg>
+          <span>Saved</span>
+          <span id="savedCountBadge" class="badge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Studio Controls -->
+      <section class="controls-card" aria-label="Palette generation controls">
+        <div class="controls-row controls-row--top">
+          <div class="control-group control-group--modes">
+            <span class="control-label">Harmony Scheme</span>
+            <div class="segmented" id="harmonyModes" role="group" aria-label="Harmony scheme">
+              <button type="button" class="segmented__btn is-active" data-mode="random">Random</button>
+              <button type="button" class="segmented__btn" data-mode="complementary">Complementary</button>
+              <button type="button" class="segmented__btn" data-mode="analogous">Analogous</button>
+              <button type="button" class="segmented__btn" data-mode="triadic">Triadic</button>
+              <button type="button" class="segmented__btn" data-mode="monochromatic">Monochromatic</button>
+            </div>
+          </div>
+
+          <div class="control-group control-group--base">
+            <label class="control-label" for="baseHexInput">Base Colour</label>
+            <div class="base-picker">
+              <label class="base-picker__swatch-wrap" title="Pick a base colour">
+                <input type="color" id="baseColorPicker" value="#7C3AED" aria-label="Base colour picker" />
+                <span class="base-picker__swatch" id="baseColorSwatch"></span>
+              </label>
+              <input
+                type="text"
+                id="baseHexInput"
+                class="base-picker__input"
+                value="#7C3AED"
+                maxlength="7"
+                spellcheck="false"
+                aria-label="Base colour HEX value"
+              />
+              <button
+                type="button"
+                id="applyBaseBtn"
+                class="btn btn--subtle btn--sm"
+                title="Generate harmonious palette from this base colour"
+              >
+                Apply
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-row controls-row--actions">
+          <div class="status-pills">
+            <span id="activeModeLabel" class="status-pill">Random Harmony</span>
+            <span id="lockedCountLabel" class="status-pill status-pill--muted">0 / 5 locked</span>
+          </div>
+
+          <div class="action-buttons">
+            <button type="button" id="copyAllBtn" class="btn btn--surface">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Copy All</span>
+            </button>
+
+            <button type="button" id="savePaletteBtn" class="btn btn--surface">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+              </svg>
+              <span>Save Palette</span>
+            </button>
+
+            <button type="button" id="generateBtn" class="btn btn--primary">
+              <svg class="icon icon--spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+              <span>Generate New Palette</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Palette Swatches Stage -->
+      <section class="palette-section" aria-label="Active colour palette">
+        <div id="paletteGrid" class="palette-grid"></div>
+
+        <!-- Subtle Gradient Ribbon -->
+        <button type="button" id="gradientRibbon" class="gradient-ribbon" title="Click to copy CSS linear-gradient">
+          <span class="gradient-ribbon__label">Click to copy CSS gradient</span>
+        </button>
+      </section>
+
+      <!-- Saved Palettes Section -->
+      <section id="savedSection" class="saved-section" aria-label="Saved favourite palettes">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">
+              Saved Palettes
+              <span id="savedSectionCount" class="badge badge--accent">0</span>
+            </h2>
+            <p class="section-subtitle">Your favourite colour stories, safely stored in this browser.</p>
+          </div>
+          <button type="button" id="clearSavedBtn" class="btn btn--danger-ghost btn--sm" hidden>
+            Clear All
+          </button>
+        </div>
+
+        <div id="savedGrid" class="saved-grid"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Crafted with precision · <strong>Chroma</strong> Colour Palette Generator</p>
+    </footer>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/colorUtils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
